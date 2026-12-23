@@ -1,24 +1,47 @@
-*.log
+
+# Operating system files
 .DS_Store
+Thumbs.db
+Desktop.ini
+
+# Environment and sensitive files
 .env
-.env.backup
-.env.production
-.phpactor.json
+.env.*
+!.env.example
+auth.json
+
+# Dependencies
+vendor/
+node_modules/
+
+# Laravel generated files
+public/build/
+public/hot
+public/storage
+storage/*.key
+storage/pail/
+storage/logs/*.log
+
+# Testing and cache
 .phpunit.result.cache
-/.fleet
-/.idea
-/.nova
-/.phpunit.cache
-/.vscode
-/.zed
-/auth.json
-/node_modules
-/public/build
-/public/hot
-/public/storage
-/storage/*.key
-/storage/pail
-/vendor
+.phpunit.cache/
+.phpactor.json
+
+# IDE and editor settings
+.fleet/
+.idea/
+.nova/
+.vscode/
+.zed/
+
+# Logs
+*.log
+
+# Local development
 Homestead.json
 Homestead.yaml
-Thumbs.db
+
+# Local backups
+backup/
+backup_v*/
+*.zip
