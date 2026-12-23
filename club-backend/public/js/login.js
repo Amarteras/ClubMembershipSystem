@@ -1,9 +1,7 @@
 // Login page JavaScript functionality
 
 // Smart API URL detection (works for both local and production)
-const API_BASE_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' 
-    ? 'http://127.0.0.1:8000/api' 
-    : 'https://leisuresportclub.onrender.com/api';
+const API_BASE_URL = '/api';
 
 document.addEventListener('DOMContentLoaded', function() {
     const form = document.getElementById('loginForm');

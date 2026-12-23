@@ -1,24 +1,37 @@
-// API Configuration
-// For local development
-const LOCAL_API_URL = 'http://127.0.0.1:8003/api';
+/* ========================================
+   LEISURE SPORT CLUB
+   Centralized API Configuration
+======================================== */
 
-// For production (Render) - update this after backend deployment
-const PRODUCTION_API_URL = 'https://leisuresportclub.onrender.com/api';
+// Same-origin Laravel API
+const API_BASE_URL = '/api';
 
-// Automatically detect environment
-const API_BASE_URL = window.location.hostname === 'localhost' ? LOCAL_API_URL : PRODUCTION_API_URL;
-
-// Export for use in other JS files
 window.API_CONFIG = {
     BASE_URL: API_BASE_URL,
+
     ENDPOINTS: {
+        HEALTH: '/health',
         LOGIN: '/login',
         REGISTER: '/register',
-        USERS: '/users',
+        LOGOUT: '/logout',
+
+        USER: '/user',
+        PROFILE: '/profile',
+
         MEMBERSHIPS: '/memberships',
-        MEMBERS: '/members',
-        BOOKINGS: '/bookings'
+        BOOKINGS: '/bookings',
+        PRODUCTS: '/products',
+        REDEMPTIONS: '/user/redemptions',
+
+        ADMIN_DASHBOARD: '/admin/dashboard',
+        ADMIN_USERS: '/admin/users',
+        ADMIN_PRODUCTS: '/admin/products',
+        ADMIN_MANAGE_USERS: '/admin/manage-users'
     }
 };
 
-console.log('API Base URL:', API_BASE_URL);
+window.buildApiUrl = function (endpoint) {
+    return window.API_CONFIG.BASE_URL + endpoint;
+};
+
+console.log('API Base URL:', window.API_CONFIG.BASE_URL);

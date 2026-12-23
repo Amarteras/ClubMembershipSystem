@@ -1,5 +1,5 @@
 // Products page JavaScript functionality
-const API_BASE_URL = 'http://localhost:8000/api';
+const API_BASE_URL = '/api';
 let userPoints = 0; // Global variable to store user points
 
 document.addEventListener('DOMContentLoaded', function() {
