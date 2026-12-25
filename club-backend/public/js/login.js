@@ -5,30 +5,30 @@ const API_BASE_URL = '/api';
 
 document.addEventListener('DOMContentLoaded', function() {
     const form = document.getElementById('loginForm');
-    
+
     form.addEventListener('submit', async function(e) {
         e.preventDefault();
-        
+
         // Get form data
         const formData = new FormData(form);
         const email = formData.get('email');
         const password = formData.get('password');
-        
+
         // Basic validation
         if (!email || !password) {
             alert('Please fill in all fields');
             return;
         }
-        
+
         // Show loading state
         const submitButton = form.querySelector('button[type="submit"]');
         const originalText = submitButton.textContent;
         submitButton.textContent = 'Logging in...';
         submitButton.disabled = true;
-        
+
         try {
             console.log('Attempting login with:', email);
-            
+
             // Send login request to Laravel API
             const response = await fetch(`${API_BASE_URL}/login`, {
                 method: 'POST',
@@ -41,31 +41,41 @@ document.addEventListener('DOMContentLoaded', function() {
                     password: password
                 })
             });
-            
+
             console.log('Login response status:', response.status);
-            
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+
+            if (response.status === 401) {
+                alert('Invalid email or password. Please try again.');
+                return;
             }
-            
+
+            if (response.status === 422) {
+                alert('Please enter a valid email and password.');
+                return;
+            }
+
+            if (!response.ok) {
+                alert('Unable to log in. Please try again later.');
+                return;
+            }
+
             const data = await response.json();
-            console.log('Login response data:', data);
-            
+
             if (data.success) {
-                console.log('Login successful:', data);
-                
+
                 // Store token and user data
                 localStorage.setItem('auth_token', data.data.token);
                 localStorage.setItem('user_name', data.data.user.name);
                 localStorage.setItem('user_email', data.data.user.email);
-                localStorage.setItem('membership_type', data.data.user.membership_type);
+                localStorage.setItem('membership_type',data.data.user.membership_type || 'No Membership');
+
                 if (typeof data.data.user.is_admin !== 'undefined') {
                     localStorage.setItem('is_admin', data.data.user.is_admin);
                 }
-                
+
                 console.log('Token stored:', localStorage.getItem('auth_token') ? 'yes' : 'no');
                 console.log('Admin status:', data.data.user.is_admin);
-                
+
                 // Redirect based on admin status
                 if (data.data.user.is_admin) {
                     alert('Login successful! Redirecting to admin dashboard...');
@@ -80,11 +90,11 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         } catch (error) {
             console.error('Login error:', error);
-            alert('Login failed. Please check your connection and try again. Error: ' + error.message);
+            alert('Unable to complete login. Please try again.');
         } finally {
             // Reset button state
             submitButton.textContent = originalText;
             submitButton.disabled = false;
         }
     });
-}); 
+});

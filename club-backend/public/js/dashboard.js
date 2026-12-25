@@ -22,12 +22,72 @@ document.addEventListener('DOMContentLoaded', function() {
     setupLogout();
 });
 
-function loadUserData() {
-    const userName = localStorage.getItem('user_name') || 'User';
-    const membershipType = localStorage.getItem('membership_type') || 'Standard';
-    
-    document.getElementById('userName').textContent = userName;
-    document.getElementById('membershipType').textContent = membershipType;
+async function loadUserData() {
+    const token = localStorage.getItem('auth_token');
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/profile`, {
+            method: 'GET',
+            headers: {
+                'Authorization': `Bearer ${token}`,
+                'Accept': 'application/json'
+            }
+        });
+
+        if (response.status === 401) {
+            localStorage.removeItem('auth_token');
+            window.location.href = 'login.html';
+            return;
+        }
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        if (!data.success || !data.data?.user) {
+            throw new Error('Invalid user profile response');
+        }
+
+        const user = data.data.user;
+
+        // Display actual user information
+        document.getElementById('userName').textContent =
+            user.name || 'User';
+
+        document.getElementById('membershipType').textContent =
+            user.membership_type
+                ? user.membership_type.charAt(0).toUpperCase() +
+                  user.membership_type.slice(1)
+                : 'No Membership';
+
+        // Display actual membership points
+        document.getElementById('userPoints').textContent =
+            user.points ?? 0;
+
+        // Display monthly booking information
+        document.getElementById('monthlyBookings').textContent =
+            user.monthly_bookings ?? 0;
+
+        document.getElementById('monthlyLimit').textContent =
+            user.monthly_booking_limit ?? 0;
+
+        // Synchronize basic local user information
+        localStorage.setItem('user_name', user.name || 'User');
+        localStorage.setItem('membership_type',
+            user.membership_type || 'No Membership');
+
+    } catch (error) {
+        console.error('Failed to load user profile:', error.message);
+
+        document.getElementById('membershipType').textContent =
+            'Unavailable';
+
+        document.getElementById('userPoints').textContent = '-';
+        document.getElementById('monthlyBookings').textContent = '-';
+        document.getElementById('monthlyLimit').textContent = '-';
+    }
 }
 
 function loadDashboardData() {
