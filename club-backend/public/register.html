@@ -19,24 +19,23 @@
                 <h2>Sign Up</h2>
                 <form method="POST" id="registerForm">
                     <label for="name">Full Name</label>
-                    <input type="text" id="name" name="name" placeholder="Enter your full name" required />
-
+                    <input type="text" id="name" name="name" placeholder="Enter your full name" autocomplete="name" required />
                     <label for="email">Email Address</label>
-                    <input type="email" id="email" name="email" placeholder="Enter your email" required />
+                    <input type="email" id="email" name="email" placeholder="Enter your email" autocomplete="email" required />
 
                     <label for="password">Password</label>
-                    <input type="password" id="password" name="password" placeholder="Enter your password" required />
-                    <p class="note">It must be a combination of minimum 8 letters, numbers and symbols.</p>
+                    <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="new-password" minlength="8" required />
+                    <p class="note">Password must be at least 8 characters long.</p>
 
                     <label for="password_confirmation">Confirm Password</label>
-                    <input type="password" id="password_confirmation" name="password_confirmation" placeholder="Confirm your password" required />
+                    <input type="password" id="password_confirmation" name="password_confirmation" placeholder="Confirm your password" autocomplete="new-password" minlength="8" required />
 
                     <!-- Membership Selection -->
                     <div class="membership-section">
                         <label>Select Membership Type</label>
                         <div class="membership-options">
                             <!-- Silver Membership -->
-                            <div class="membership-card" onclick="selectMembership('silver')">
+                            <div class="membership-card" onclick="selectMembership('silver', this)">
                                 <h4>Silver</h4>
                                 <p>Basic Access</p>
                                 <ul>
@@ -49,7 +48,7 @@
                             </div>
 
                             <!-- Gold Membership -->
-                            <div class="membership-card" onclick="selectMembership('gold')">
+                            <div class="membership-card" onclick="selectMembership('gold', this)">
                                 <h4>Gold</h4>
                                 <p>Premium Access</p>
                                 <ul>
@@ -63,7 +62,7 @@
                             </div>
 
                             <!-- Platinum Membership -->
-                            <div class="membership-card" onclick="selectMembership('platinum')">
+                            <div class="membership-card" onclick="selectMembership('platinum', this)">
                                 <h4>Platinum</h4>
                                 <p>VIP Access</p>
                                 <ul>
@@ -79,8 +78,69 @@
                         </div>
                     </div>
 
-                    <button type="submit" class="register-btn">Register & Continue to Payment</button>
+                    <button type="submit" id="continueBtn" class="register-btn">Register & Continue to Payment</button>
                 </form>
+
+
+                <section id="paymentConfirmation" class="payment-confirmation" hidden>
+
+                    <h2>Confirm Membership</h2>
+
+                    <div class="payment-summary">
+
+                        <div class="summary-row">
+                            <span>Full Name</span>
+                            <strong id="summaryName">-</strong>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Email Address</span>
+                            <strong id="summaryEmail">-</strong>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Membership</span>
+                            <strong id="summaryMembership">-</strong>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Membership Points</span>
+                            <strong id="summaryPoints">-</strong>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Monthly Booking Limit</span>
+                            <strong id="summaryBookingLimit">-</strong>
+                        </div>
+
+                        <div class="summary-row payment-total">
+                            <span>Monthly Payment</span>
+                            <strong id="summaryPrice">-</strong>
+                        </div>
+
+                    </div>
+
+                    <div class="simulation-notice">
+                        <strong>Simulated Payment</strong>
+                        <p>
+                            This is a demonstration payment.
+                            No real money will be charged and no bank
+                            card details are required.
+                        </p>
+                    </div>
+
+                    <button type="button" id="confirmPaymentBtn"
+                            class="register-btn">
+                        Confirm Simulated Payment
+                    </button>
+
+                    <button type="button" id="backToRegistrationBtn"
+                            class="back-btn">
+                        Back to Registration
+                    </button>
+
+                </section>
+
 
                 <p class="login-link">Already have an account? <a href="login.html">Sign In</a></p>
             </div>

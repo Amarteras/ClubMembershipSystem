@@ -187,3 +187,97 @@ body, html {
         padding: 10px;
     }
 }
+
+
+/* Registration payment confirmation */
+
+[hidden] {
+    display: none !important;
+}
+
+.payment-confirmation {
+    width: 100%;
+}
+
+.payment-summary {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    background-color: #f8f9fa;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 12px 0;
+    border-bottom: 1px solid #ddd;
+    font-size: 14px;
+    color: #333;
+}
+
+.summary-row strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.payment-total {
+    border-bottom: none;
+    color: #711c1c;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.simulation-notice {
+    padding: 15px;
+    background-color: #f8f9fa;
+    border-left: 4px solid #711c1c;
+    border-radius: 4px;
+    color: #333;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.simulation-notice p {
+    margin-top: 5px;
+}
+
+.back-btn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 12px;
+    border: 1px solid #711c1c;
+    border-radius: 4px;
+    background-color: transparent;
+    color: #711c1c;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.back-btn:hover {
+    background-color: #f8f9fa;
+}
+
+.register-btn:disabled,
+.back-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+    .payment-summary {
+        padding: 12px;
+    }
+
+    .summary-row {
+        font-size: 13px;
+    }
+
+    .payment-total {
+        font-size: 16px;
+    }
+}

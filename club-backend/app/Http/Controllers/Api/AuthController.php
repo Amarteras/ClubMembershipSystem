@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 
 class AuthController extends Controller
 {
@@ -18,6 +19,7 @@ class AuthController extends Controller
      */
     public function register(Request $request)
     {
+        // Validate registration information
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
@@ -35,25 +37,14 @@ class AuthController extends Controller
             ], 422);
         }
 
+        $profilePicturePath = null;
+
         try {
-            // Handle profile picture upload
-            $profilePicturePath = null;
-            if ($request->hasFile('profile_picture')) {
-                $file = $request->file('profile_picture');
-                $fileName = time() . '_' . $file->getClientOriginalName();
-                $profilePicturePath = $file->storeAs('profile_pictures', $fileName, 'public');
-            }
-
-            // Create user
-            $user = User::create([
-                'name' => $request->name,
-                'email' => $request->email,
-                'password' => Hash::make($request->password),
-                'profile_picture' => $profilePicturePath
-            ]);
-
-            // Get membership
-            $membership = Membership::where('type', $request->membership_type)->first();
+            // Verify membership before creating user
+            $membership = Membership::where(
+                'type',
+                $request->membership_type
+            )->first();
 
             if (!$membership) {
                 return response()->json([
@@ -62,53 +53,101 @@ class AuthController extends Controller
                 ], 400);
             }
 
-            // Create member record
-            Member::create([
-                'user_id' => $user->id,
-                'membership_id' => $membership->id,
-                'status' => 'active',
-                'start_date' => now()
-            ]);
-
-            // Award initial points based on membership tier
-            $initialPoints = match($membership->type) {
+            // Determine initial membership points
+            $initialPoints = match ($membership->type) {
                 'silver' => 100,
                 'gold' => 500,
                 'platinum' => 1000,
                 default => 0
             };
 
-            $user->update([
-                'points' => $initialPoints,
-                'monthly_bookings_reset_date' => now()->startOfMonth()
-            ]);
+            // Handle optional profile picture
+            if ($request->hasFile('profile_picture')) {
+                $profilePicturePath = $request
+                    ->file('profile_picture')
+                    ->store('profile_pictures', 'public');
 
-            // Generate token
-            $token = $user->createToken('auth_token')->plainTextToken;
+                if (!$profilePicturePath) {
+                    throw new \RuntimeException(
+                        'Profile picture upload failed'
+                    );
+                }
+            }
 
-            return response()->json([
-                'success' => true,
-                'message' => 'User registered successfully',
-                'data' => [
+            // Execute registration as a database transaction
+            $result = DB::transaction(function () use (
+                $request,
+                $membership,
+                $initialPoints,
+                $profilePicturePath
+            ) {
+                // Create user
+                $user = User::create([
+                    'name' => $request->name,
+                    'email' => $request->email,
+                    'password' => Hash::make($request->password),
+                    'profile_picture' => $profilePicturePath,
+                    'is_admin' => false,
+                    'points' => $initialPoints,
+                    'monthly_bookings' => 0,
+                    'monthly_bookings_reset_date' => now()->startOfMonth()
+                ]);
+
+                // Create active membership
+                Member::create([
+                    'user_id' => $user->id,
+                    'membership_id' => $membership->id,
+                    'status' => 'active',
+                    'start_date' => now()
+                ]);
+
+                // Generate authentication token
+                $token = $user
+                    ->createToken('auth_token')
+                    ->plainTextToken;
+
+                return [
                     'user' => [
                         'id' => $user->id,
                         'name' => $user->name,
                         'email' => $user->email,
-                        'profile_picture' => $user->profile_picture ? Storage::url($user->profile_picture) : null,
-                        'membership_type' => $membership->type
+                        'profile_picture' => $user->profile_picture
+                            ? Storage::disk('public')->url(
+                                $user->profile_picture
+                            )
+                            : null,
+                        'membership_type' => $membership->type,
+                        'is_admin' => $user->is_admin
                     ],
                     'token' => $token
-                ]
+                ];
+            });
+
+            return response()->json([
+                'success' => true,
+                'message' => 'User registered successfully',
+                'data' => $result
             ], 201);
 
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
+            // Remove uploaded file if registration fails
+            if ($profilePicturePath) {
+                Storage::disk('public')->delete(
+                    $profilePicturePath
+                );
+            }
+
+            // Report internal error to Laravel
+            report($e);
+
+            // Return safe error response
             return response()->json([
                 'success' => false,
-                'message' => 'Registration failed',
-                'error' => $e->getMessage()
+                'message' => 'Registration failed. Please try again.'
             ], 500);
         }
     }
+
 
     /**
      * Login user.
