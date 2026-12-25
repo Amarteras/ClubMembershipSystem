@@ -36,7 +36,7 @@ Route::get('/', function () {
                 'users' => '/api/users'
             ]
         ],
-        'documentation' => 'https://github.com/balqisstudy/club-membership-system'
+        'documentation' => 'https://github.com/Amarteras/ClubMembershipSystem'
     ]);
 });
 
